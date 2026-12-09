@@ -8,8 +8,8 @@ ph = PasswordHasher()
 # Tabla intermedia UsuarioRol (Muchos a Muchos según tu MER)
 usuario_rol = db.Table(
     'usuario_rol',
-    db.Column('id_usuario', db.Integer, db.ForeignKey('usuarios.id_usuario'), primary_key=True),
-    db.Column('id_rol', db.Integer, db.ForeignKey('roles.id_rol'), primary_key=True),
+    db.Column('id_usuario', db.Integer, db.ForeignKey('usuarios.id_usuario', ondelete='CASCADE'), primary_key=True),
+    db.Column('id_rol', db.Integer, db.ForeignKey('roles.id_rol', ondelete='CASCADE'), primary_key=True),
 )
 
 
@@ -28,12 +28,9 @@ class Usuario(db.Model):
     nombre = db.Column(db.String(100), nullable=False)
     usuario_acceso = db.Column(db.String(50), unique=True, nullable=False)
     hash_contrasena = db.Column(db.String(255), nullable=False)
-    estado = db.Column(db.Boolean, default=True)
+    estado = db.Column(db.Boolean, default=True)  # Único campo para validar si está activo/inactivo
 
-    # --- NUEVOS CAMPOS CLAVE PARA ROLES Y SEGURIDAD ---
-    rol = db.Column(db.String(20), default='Vendedor', nullable=False)  # 'Administrador' o 'Vendedor'
-    activo = db.Column(db.Boolean, default=True, nullable=False)        # Para poder desactivarlos al vuelo
-
+    # Relación Muchos a Muchos con la tabla puente
     roles = db.relationship('Rol', secondary=usuario_rol, backref=db.backref('usuarios', lazy='dynamic'))
 
     def establecer_password(self, password):

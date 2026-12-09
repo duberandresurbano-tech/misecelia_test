@@ -1,20 +1,200 @@
-/* Estilos globales para Miscelia POS */
+/* Estilos globales para Miscelia POS - Tema Oscuro Morado / Azul / Negro */
+:root {
+    --pos-bg-black: #070913;
+    --pos-bg-surface: #0e1326;
+    --pos-bg-card: #131933;
+    --pos-bg-elevated: #192244;
+    --pos-border-subtle: rgba(124, 92, 255, 0.22);
+    --pos-border-blue: rgba(56, 189, 248, 0.35);
+    --pos-purple: #8b5cf6;
+    --pos-purple-deep: #6d28d9;
+    --pos-blue: #38bdf8;
+    --pos-blue-royal: #2563eb;
+    --pos-text-main: #f1f5f9;
+    --pos-text-muted: #94a3b8;
+    --pos-accent-price: #67e8f9;
+}
+
 body {
-    background-color: #f8f9fa;
+    background: radial-gradient(circle at top left, rgba(109, 40, 217, 0.16), transparent 42%),
+                radial-gradient(circle at top right, rgba(37, 99, 235, 0.14), transparent 45%),
+                var(--pos-bg-black);
+    color: var(--pos-text-main);
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
-
-/* Efecto hover suave para las tarjetas del dashboard */
-.card {
-    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-}
-
-.card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
+    min-height: 100vh;
 }
 
 /* Estilos personalizados para la barra de navegación */
 .navbar-brand {
     letter-spacing: 0.5px;
+}
+
+/* Paneles y tarjetas base del POS */
+.pos-panel {
+    background-color: var(--pos-bg-surface);
+    border: 1px solid var(--pos-border-subtle);
+    border-radius: 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.pos-ticket-card {
+    background: linear-gradient(180deg, var(--pos-bg-card) 0%, var(--pos-bg-surface) 100%);
+    border: 1px solid var(--pos-border-blue);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(2, 6, 23, 0.65);
+}
+
+.pos-ticket-header {
+    background: linear-gradient(90deg, rgba(109, 40, 217, 0.22), rgba(37, 99, 235, 0.18));
+    border-bottom: 1px solid var(--pos-border-subtle) !important;
+    border-top-left-radius: 14px !important;
+    border-top-right-radius: 14px !important;
+}
+
+/* Buscador */
+.pos-search-group .pos-search-icon {
+    background-color: var(--pos-bg-elevated);
+    color: var(--pos-blue);
+    border: 1px solid var(--pos-border-subtle);
+    border-right: none;
+}
+
+.pos-search-input {
+    background-color: var(--pos-bg-black) !important;
+    color: var(--pos-text-main) !important;
+    border: 1px solid var(--pos-border-subtle) !important;
+    border-left: none !important;
+}
+
+.pos-search-input::placeholder {
+    color: var(--pos-text-muted);
+}
+
+.pos-search-input:focus {
+    background-color: var(--pos-bg-black) !important;
+    color: var(--pos-text-main) !important;
+    border-color: var(--pos-blue) !important;
+    box-shadow: 0 0 0 0.2rem rgba(56, 189, 248, 0.2) !important;
+}
+
+/* Filtros de categoría */
+.pos-cat-btn {
+    background-color: var(--pos-bg-elevated);
+    color: var(--pos-text-main);
+    border: 1px solid rgba(139, 92, 246, 0.28);
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.pos-cat-btn:hover {
+    color: #ffffff;
+    border-color: var(--pos-blue);
+    background-color: rgba(56, 189, 248, 0.14);
+}
+
+.pos-cat-btn.active,
+.pos-cat-btn.active:hover {
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--pos-purple-deep), var(--pos-blue-royal));
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(109, 40, 217, 0.45);
+}
+
+/* Tarjetas de producto */
+.product-card {
+    background-color: var(--pos-bg-card);
+    color: var(--pos-text-main);
+    border: 1px solid var(--pos-border-subtle);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out, border-color 0.2s ease-in-out;
+}
+
+.product-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--pos-blue);
+    box-shadow: 0 0.5rem 1.25rem rgba(56, 189, 248, 0.18), 0 0 0 1px rgba(139, 92, 246, 0.35) !important;
+}
+
+.pos-badge-cat {
+    background: rgba(139, 92, 246, 0.2);
+    color: #c4b5fd;
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    font-weight: 500;
+}
+
+.pos-price {
+    color: var(--pos-accent-price);
+}
+
+.pos-stock {
+    color: var(--pos-text-muted);
+}
+
+/* Lista del ticket */
+.pos-ticket-item {
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+}
+
+.pos-divider {
+    border-top: 1px solid var(--pos-border-subtle) !important;
+}
+
+.pos-muted {
+    color: var(--pos-text-muted);
+}
+
+/* Botones de acción */
+.pos-btn-back {
+    color: var(--pos-text-main);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    background-color: rgba(14, 19, 38, 0.8);
+}
+
+.pos-btn-back:hover {
+    color: #ffffff;
+    background-color: rgba(37, 99, 235, 0.25);
+    border-color: var(--pos-blue);
+}
+
+.pos-btn-clear {
+    color: #fda4af;
+    border: 1px solid rgba(244, 63, 94, 0.4);
+    background-color: rgba(244, 63, 94, 0.08);
+}
+
+.pos-btn-clear:hover {
+    color: #ffffff;
+    background-color: rgba(225, 29, 72, 0.35);
+    border-color: #fb7185;
+}
+
+.pos-btn-charge {
+    background: linear-gradient(135deg, var(--pos-purple), var(--pos-blue-royal));
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(79, 70, 229, 0.42);
+    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.pos-btn-charge:hover {
+    color: #ffffff;
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(56, 189, 248, 0.35);
+}
+
+.pos-btn-hold {
+    color: #c4b5fd;
+    border: 1px solid rgba(139, 92, 246, 0.45);
+    background-color: rgba(139, 92, 246, 0.1);
+    border-radius: 8px;
+}
+
+.pos-btn-hold:hover {
+    color: #ffffff;
+    background-color: rgba(139, 92, 246, 0.25);
+    border-color: var(--pos-purple);
 }

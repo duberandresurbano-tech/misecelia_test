@@ -1,7 +1,6 @@
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
-from werkzeug.security import generate_password_hash
 from app import db
-from app.models.usuario import Usuario
+from app.models.usuario import Rol, Usuario
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/auth')
 
@@ -19,6 +18,7 @@ def login():
 
         if user and user.estado and user.verificar_password(password):
             session.clear()  # evita reutilizar una sesión anterior
+            session.permanent = True  # aplica el PERMANENT_SESSION_LIFETIME de config.py
             session['usuario_id'] = user.id_usuario
             session['usuario_acceso'] = user.usuario_acceso
             session['nombre_usuario'] = user.nombre
@@ -58,32 +58,41 @@ def registro():
             flash('¡El usuario de acceso ya está registrado!', 'danger')
             return render_template('auth/registro.html')
 
-        # Crear el nuevo usuario (administrador inicial) sin depender de campos de texto obsoletos
-        nuevo_admin = Usuario(
+        # --- LÓGICA INTELIGENTE DE ROLES ---
+        # Contamos cuántos usuarios hay en total en la base de datos
+        total_usuarios = Usuario.query.count()
+
+        # Super Admin (1) + 2 Administradores del negocio = primeros 3 usuarios son Administrador
+        if total_usuarios < 3:
+            nombre_rol = 'Administrador'
+            mensaje_exito = '¡Administrador registrado con éxito! (Cupo de admins disponible)'
+        else:
+            nombre_rol = 'Vendedor'
+            mensaje_exito = '¡Vendedor registrado con éxito! Límite de administradores alcanzado.'
+
+        rol_asignar = Rol.query.filter_by(nombre=nombre_rol).first()
+
+        if not rol_asignar:
+            flash(f'Error crítico: El rol de {nombre_rol} no está inicializado en la BD.', 'danger')
+            return render_template('auth/registro.html')
+
+        # Crear el nuevo usuario
+        nuevo_usuario = Usuario(
             nombre=nombre,
             usuario_acceso=usuario_acceso,
             estado=True
         )
-        
-        # Aplicar el cifrado Argon2 usando el método del modelo
-        nuevo_admin.establecer_password(password)
 
-        # --- ASIGNACIÓN RELACIONAL DEL ROL ---
-        # Buscamos el rol 'Administrador' en la tabla roles que sembramos previamente
-        from app.models.usuario import Rol # Asegúrate de importar Rol si no está arriba
-        rol_admin = Rol.query.filter_by(nombre='Administrador').first()
-        
-        if rol_admin:
-            # Esto inserta automáticamente la relación en la tabla puente 'usuario_rol'
-            nuevo_admin.roles.append(rol_admin)
-        else:
-            flash('Error crítico: El rol de Administrador no está inicializado en la BD.', 'danger')
-            return render_template('auth/registro.html')
+        # Cifrar contraseña con Argon2
+        nuevo_usuario.establecer_password(password)
 
-        db.session.add(nuevo_admin)
+        # Vincular relacionalmente el rol
+        nuevo_usuario.roles.append(rol_asignar)
+
+        db.session.add(nuevo_usuario)
         db.session.commit()
-        
-        flash('¡Administrador registrado con éxito! Ya puedes iniciar sesión.', 'success')
+
+        flash(mensaje_exito, 'success')
         return redirect(url_for('auth.login'))
 
     return render_template('auth/registro.html')

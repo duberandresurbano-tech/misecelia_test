@@ -104,6 +104,133 @@
             document.getElementById('logout-form').submit();
         });
     </script>
+    <!-- Script para cierre de sesión por inactividad, con modal de advertencia de inactividad -->
+    <div class="modal fade" id="inactivityModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="inactivityModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-light border-warning shadow-lg">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title" id="inactivityModalLabel">⚠️ ¿Sigues ahí?</h5>
+                </div>
+                <div class="modal-body text-center">
+                    <p class="mb-2">Tu sesión está a punto de expirar por inactividad.</p>
+                    <p class="fs-4 fw-bold text-warning mb-0" id="countdownTimer">60</p>
+                    <small class="text-muted">Segundos restantes</small>
+                </div>
+                <div class="modal-footer border-secondary justify-content-center">
+                    <button type="button" class="btn btn-primary btn-sm px-4" id="stayLoggedInBtn">Continuar conectado</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Advertencia por Inactividad -->
+    <div class="modal fade" id="inactivityModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="inactivityModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-light border-warning shadow-lg">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title" id="inactivityModalLabel">⚠️ ¿Sigues ahí?</h5>
+                </div>
+                <div class="modal-body text-center">
+                    <p class="mb-2">Tu sesión está a punto de expirar por inactividad.</p>
+                    <p class="fs-4 fw-bold text-warning mb-0" id="countdownTimer">60</p>
+                    <small class="text-muted">Segundos restantes</small>
+                </div>
+                <div class="modal-footer border-secondary justify-content-center">
+                    <button type="button" class="btn btn-primary btn-sm px-4" id="stayLoggedInBtn">Continuar conectado</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <!-- Script de Inactividad Definitivo -->
+    <script>
+        // 2 minutos de inactividad antes de mostrar el aviso (2 * 60 * 1000 ms)
+        const TIEMPO_INACTIVIDAD = 2 * 60 * 1000; 
+        
+        let temporizadorInactividad;
+        let temporizadorCuentaRegresiva;
+        let segundosRestantes = 60;
+        let inactivityModal = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const modalElement = document.getElementById('inactivityModal');
+            if (modalElement) {
+                inactivityModal = new bootstrap.Modal(modalElement);
+            }
+        });
+
+        function cerrarSesionDefinitiva() {
+            // Redirige por GET a tu ruta de login con el parámetro de inactividad
+            window.location.href = "{{ url_for('auth.login') }}?motivo=inactividad";
+        }
+
+        function mostrarAvisoInactividad() {
+            segundosRestantes = 60; 
+            const timerElement = document.getElementById('countdownTimer');
+            if (timerElement) {
+                timerElement.innerText = segundosRestantes;
+            }
+            
+            if (inactivityModal) {
+                inactivityModal.show();
+            }
+
+            // Limpiamos cualquier intervalo previo por seguridad
+            clearInterval(temporizadorCuentaRegresiva);
+
+            // Inicia el conteo regresivo de 60 segundos
+            temporizadorCuentaRegresiva = setInterval(function() {
+                segundosRestantes--;
+                if (timerElement) {
+                    timerElement.innerText = segundosRestantes;
+                }
+
+                if (segundosRestantes <= 0) {
+                    clearInterval(temporizadorCuentaRegresiva);
+                    cerrarSesionDefinitiva();
+                }
+            }, 1000);
+        }
+
+        function reiniciarTemporizador() {
+            clearTimeout(temporizadorInactividad);
+            clearInterval(temporizadorCuentaRegresiva);
+
+            // Si el modal está abierto y el usuario hace clic o mueve el mouse, lo cerramos
+            if (inactivityModal) {
+                // Ocultamos el modal de Bootstrap de forma segura
+                const modalElement = document.getElementById('inactivityModal');
+                let bootstrapModal = bootstrap.Modal.getInstance(modalElement);
+                if (bootstrapModal) {
+                    bootstrapModal.hide();
+                }
+            }
+
+            // Arranca el conteo de los 2 minutos de nuevo
+            temporizadorInactividad = setTimeout(mostrarAvisoInactividad, TIEMPO_INACTIVIDAD);
+        }
+
+        // Evento del botón "Continuar conectado"
+        const stayBtn = document.getElementById('stayLoggedInBtn');
+        if (stayBtn) {
+            stayBtn.addEventListener('click', function() {
+                reiniciarTemporizador();
+            });
+        }
+
+        // Activación de eventos de actividad si hay sesión iniciada
+        const usuarioAutenticado = "{{ 'true' if session.get('usuario_id') else 'false' }}";
+
+        if (usuarioAutenticado === 'true') {
+            window.onload = reiniciarTemporizador;
+            window.onmousemove = reiniciarTemporizador;
+            window.onkeypress = reiniciarTemporizador;
+            window.onclick = reiniciarTemporizador;
+            window.onscroll = reiniciarTemporizador;
+        }
+    </script>
+
     {% block extra_js %}{% endblock %}
 </body>
 </html>

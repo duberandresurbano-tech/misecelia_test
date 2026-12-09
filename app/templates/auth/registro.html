@@ -1,30 +1,18 @@
 {% extends 'layouts/base.html' %}
 
-{% block title %}Registrar Administrador - Miscelia{% endblock %}
+{% block title %}Registro - Miscelia{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center align-items-center" style="min-height: 75vh;">
     <div class="col-md-5">
         
-        <!-- Mensajes Flash -->
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm rounded-3 mb-3" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
-
         <div class="card shadow-sm border-0 p-4">
 
             <!-- Cabecera -->
             <div class="text-center mb-4">
-                <div class="fs-1 text-primary">⚡</div>
-                <h3 class="fw-bold mt-2">NUEVO ADMINISTRADOR</h3>
-                <p class="text-muted small">Crea la cuenta principal para iniciar</p>
+                <div class="fs-1 text-primary">📝</div>
+                <h3 class="fw-bold mt-2">Registro de Usuario</h3>
+                <p class="text-muted small">Los primeros 2 serán Administradores, los siguientes Vendedores 🚀</p>
             </div>
 
             <!-- Formulario de Registro -->
@@ -32,27 +20,76 @@
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                 
                 <div class="mb-3">
-                    <label class="form-label fw-semibold text-secondary small">Nombre Completo</label>
-                    <input type="text" name="nombre" class="form-control" required placeholder="Ej. Duber Andrés">
+                    <label for="nombre" class="form-label fw-semibold text-secondary small">
+                        👤 Nombre Completo
+                    </label>
+                    <input type="text" class="form-control" id="nombre" name="nombre" placeholder="ej. María Pérez" required autofocus>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label fw-semibold text-secondary small">Usuario de Acceso</label>
-                    <input type="text" name="usuario_acceso" class="form-control" required placeholder="Ej. duber">
+                    <label for="usuario_acceso" class="form-label fw-semibold text-secondary small">
+                        🔑 Usuario de Acceso (Login)
+                    </label>
+                    <input type="text" class="form-control" id="usuario_acceso" name="usuario_acceso" placeholder="ej. mperez" required>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label fw-semibold text-secondary small">Contraseña</label>
-                    <input type="password" name="password" class="form-control" required placeholder="••••••••">
+                    <label for="password" class="form-label fw-semibold text-secondary small">
+                        🔒 Contraseña
+                    </label>
+                    
+                    <!-- Contenedor con posición relativa para el ojito flotante -->
+                    <div class="position-relative">
+                        <input type="password" class="form-control shadow-none pe-5" id="password" name="password" placeholder="••••••••••••" required>
+                        
+                        <!-- Botón del ojito oculto por defecto -->
+                        <span id="btnTogglePassword" class="position-absolute top-50 end-0 translate-middle-y me-3 text-muted" style="cursor: pointer; display: none; z-index: 5;" title="Mostrar/Ocultar contraseña">
+                            <i class="bi bi-eye-slash" id="iconoOjo" style="font-size: 1.1rem;"></i>
+                        </span>
+                    </div>
                 </div>
 
-                <div class="d-grid gap-2 mt-4">
-                    <button type="submit" class="py-2 btn btn-primary fw-bold">GUARDAR EN LA BD 💾</button>
-                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary btn-sm mt-2">Volver al Login</a>
+                <div class="d-grid gap-2">
+                    <button type="submit" class="py-2 btn btn-success fw-bold">REGISTRAR USUARIO</button>
                 </div>
             </form>
+
+            <div class="text-center mt-3">
+                <a href="{{ url_for('auth.login') }}" class="small text-decoration-none text-primary fw-semibold">
+                    ¿Ya tienes cuenta? Inicia sesión aquí 👈
+                </a>
+            </div>
 
         </div>
     </div>
 </div>
+
+<!-- Script para el botón del ojito en la contraseña -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const inputPassword = document.getElementById('password');
+        const btnToggle = document.getElementById('btnTogglePassword');
+        const iconoOjo = document.getElementById('iconoOjo');
+
+        if (inputPassword && btnToggle && iconoOjo) {
+            inputPassword.addEventListener('input', function () {
+                if (inputPassword.value.length > 0) {
+                    btnToggle.style.display = 'block';
+                } else {
+                    btnToggle.style.display = 'none';
+                    inputPassword.setAttribute('type', 'password');
+                    iconoOjo.classList.remove('bi-eye');
+                    iconoOjo.classList.add('bi-eye-slash');
+                }
+            });
+
+            btnToggle.addEventListener('click', function () {
+                const tipo = inputPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+                inputPassword.setAttribute('type', tipo);
+                iconoOjo.classList.toggle('bi-eye');
+                iconoOjo.classList.toggle('bi-eye-slash');
+            });
+        }
+    });
+</script>
 {% endblock %}
